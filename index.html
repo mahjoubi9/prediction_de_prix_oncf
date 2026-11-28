@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="ONCF Voyages ML — Prédicteur de prix de billets ONCF (Maroc) en Dirhams (DH), meilleurs tarifs et dashboard analytique."
+    />
+    <title>ONCF Voyages ML — Prédiction de Prix &amp; Dashboard Maroc</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <!-- HERO ROUGE ONCF VOYAGES -->
+    <div class="oncf-hero-band">
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="brand">
+            <div class="brand-logo" aria-label="ONCF Voyages">
+              <span class="logo-oncf">ONCF</span>
+              <span class="logo-voyages">voyages</span>
+            </div>
+            <span class="ml-badge" id="header-ml-badge">ML • Random Forest</span>
+          </div>
+
+          <nav class="header-nav" aria-label="Navigation principale">
+            <a href="#predictor-section">Prédicteur DH</a>
+            <a href="#best-fares-section">Meilleurs tarifs</a>
+            <a href="#dashboard-section">Dashboard</a>
+            <a href="#explorer-section">Trajets</a>
+          </nav>
+        </div>
+      </header>
+
+      <section id="predictor-section" class="container hero-booking-wrap" aria-labelledby="predictor-heading">
+        <h1 id="predictor-heading" class="visually-hidden">
+          Simulateur et Prédicteur de Prix ONCF en Dirhams
+        </h1>
+
+        <!-- Barre d'onglets navigation style ONCF Voyages -->
+        <nav class="hero-tabs" aria-label="Raccourcis de l'espace ONCF">
+          <a href="#predictor-section" class="hero-tab is-active" aria-current="page">
+            <span aria-hidden="true">🎫</span> Prédire mon billet
+          </a>
+          <a href="#best-fares-section" class="hero-tab">
+            <span aria-hidden="true">⚡</span> Meilleurs tarifs (DH)
+          </a>
+          <a href="#dashboard-section" class="hero-tab">
+            <span aria-hidden="true">📊</span> Dashboard &amp; Filtres
+          </a>
+        </nav>
+
+        <!-- Carte blanche flottante ONCF Voyages -->
+        <form id="predictor-form" class="hero-booking-card" aria-labelledby="predictor-heading" novalidate>
+          <div class="booking-grid">
+            <!-- Colonne 1 : Gares -->
+            <div class="booking-col">
+              <div class="field-pill-group">
+                <div class="field">
+                  <label for="pred-depart">Ma gare de départ</label>
+                  <span id="hint-depart" class="hint">Gare ONCF d'origine</span>
+                  <div class="pill-input-wrap">
+                    <span class="pill-icon" aria-hidden="true">📍</span>
+                    <select
+                      id="pred-depart"
+                      name="gareDepart"
+                      required
+                      aria-describedby="hint-depart"
+                      data-error="err-depart"
+                    ></select>
+                  </div>
+                  <div id="err-depart" class="error-msg">
+                    <span role="img" aria-label="Erreur">❌</span> Choisissez une gare de départ.
+                  </div>
+                </div>
+
+                <div class="arrivee-swap-row">
+                  <div class="field field-grow">
+                    <label for="pred-arrivee">Ma gare d'arrivée</label>
+                    <span id="hint-arrivee" class="hint">Différente du départ</span>
+                    <div class="pill-input-wrap">
+                      <span class="pill-icon" aria-hidden="true">📍</span>
+                      <select
+                        id="pred-arrivee"
+                        name="gareArrivee"
+                        required
+                        aria-describedby="hint-arrivee"
+                        data-error="err-arrivee"
+                      ></select>
+                    </div>
+                    <div id="err-arrivee" class="error-msg">
+                      <span role="img" aria-label="Erreur">❌</span> L'arrivée doit différer du départ.
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="swap-stations-btn"
+                    class="btn-swap"
+                    title="Inverser départ et arrivée"
+                    aria-label="Inverser la gare de départ et la gare d'arrivée"
+                  >
+                    ⇅
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Colonne 2 : Date, Heure & Durée -->
+            <div class="booking-col">
+              <div class="field">
+                <label for="pred-date">Ma date de départ</label>
+                <span id="hint-date" class="hint">Saison &amp; week-end</span>
+                <div class="pill-input-wrap">
+                  <span class="pill-icon" aria-hidden="true">📅</span>
+                  <input
+                    type="date"
+                    id="pred-date"
+                    name="dateVoyage"
+                    required
+                    aria-describedby="hint-date"
+                    data-error="err-date"
+                  />
+                </div>
+                <div id="err-date" class="error-msg">
+                  <span role="img" aria-label="Erreur">❌</span> Indiquez une date valide.
+                </div>
+              </div>
+
+              <div class="inline-two-pills">
+                <div class="field">
+                  <label for="pred-time">Heure départ</label>
+                  <span id="hint-time" class="hint">HH:MM</span>
+                  <div class="pill-input-wrap">
+                    <input
+                      type="time"
+                      id="pred-time"
+                      name="heureDepart"
+                      required
+                      aria-describedby="hint-time"
+                      data-error="err-time"
+                    />
+                  </div>
+                  <div id="err-time" class="error-msg">
+                    <span role="img" aria-label="Erreur">❌</span> Heure requise.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="pred-duration">Durée (min)</label>
+                  <span id="hint-duration" class="hint">15–900 min</span>
+                  <div class="pill-input-wrap">
+                    <input
+                      type="number"
+                      id="pred-duration"
+                      name="dureeMins"
+                      min="15"
+                      max="900"
+                      step="5"
+                      required
+                      inputmode="numeric"
+                      aria-describedby="hint-duration"
+                      data-error="err-duration"
+                    />
+                  </div>
+                  <div id="err-duration" class="error-msg">
+                    <span role="img" aria-label="Erreur">❌</span> 15 à 900 min.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Colonne 3 : Gamme, Arrêts & Mon Confort -->
+            <div class="booking-col">
+              <div class="inline-two-pills">
+                <div class="field">
+                  <label for="pred-train">Gamme de train</label>
+                  <span id="hint-train" class="hint">Al Boraq, Atlas, TNR…</span>
+                  <div class="pill-input-wrap">
+                    <select
+                      id="pred-train"
+                      name="trainType"
+                      required
+                      aria-describedby="hint-train"
+                      data-error="err-train"
+                    ></select>
+                  </div>
+                  <div id="err-train" class="error-msg">
+                    <span role="img" aria-label="Erreur">❌</span> Choisissez une gamme.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="pred-stops">Arrêts</label>
+                  <span id="hint-stops" class="hint">Correspondances</span>
+                  <div class="pill-input-wrap">
+                    <select
+                      id="pred-stops"
+                      name="nbArrets"
+                      required
+                      aria-describedby="hint-stops"
+                    ></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="comfort-label">Mon confort</span>
+                <span class="hint">Sélection rapide de classe</span>
+                <div class="comfort-segmented" role="group" aria-label="Mon confort">
+                  <button type="button" class="comfort-btn" data-comfort="first" aria-pressed="false">
+                    1<sup>ère</sup> classe
+                  </button>
+                  <button type="button" class="comfort-btn is-selected" data-comfort="second" aria-pressed="true">
+                    2<sup>ème</sup> classe
+                  </button>
+                  <button type="button" class="comfort-btn" data-comfort="couchette" aria-pressed="false">
+                    Couchette
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Colonne 4 : Bouton loupe lavande -->
+            <div class="booking-submit-col">
+              <button type="submit" class="btn-search-loupe" aria-label="Calculer le prix estimé en Dirhams">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+                <span class="loupe-label">Estimer DH</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ligne Tarif Réduit style ONCF Voyages -->
+          <div class="booking-footer-row">
+            <label class="tarif-toggle-label" for="tarif-toggle">
+              <input type="checkbox" id="tarif-toggle" class="tarif-checkbox" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span><strong>Tarif réduit / Option :</strong> Appliquer un tarif spécial ou carte de réduction</span>
+            </label>
+
+            <div class="tarif-select-inline">
+              <label for="pred-info" class="visually-hidden">Tarif et option</label>
+              <select id="pred-info" name="infoSupplementaire" required></select>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <main id="main-content" class="main-flow">
+      <div class="container">
+        <div id="loading-banner" class="status-banner" role="status" aria-live="polite">
+          Chargement du modèle Random Forest et des données ONCF…
+        </div>
+        <div id="error-banner" class="status-banner status-error" role="alert" hidden></div>
+
+        <!-- CARTE RÉSULTAT BILLET ONCF -->
+        <section class="ticket-showcase" aria-live="polite" aria-label="Résultat de l'estimation ONCF">
+          <div class="ticket-main-panel">
+            <div class="ticket-header-row">
+              <div>
+                <span class="ticket-eyebrow">Estimation du modèle Random Forest</span>
+                <div class="ticket-price-display">
+                  <strong id="res-price" class="ticket-price">--</strong>
+                  <span class="ticket-currency">DH</span>
+                </div>
+                <p id="res-range" class="ticket-range">Fourchette arbres (P10–P90) : --</p>
+              </div>
+              <span id="res-train-pill" class="train-pill">--</span>
+            </div>
+
+            <div class="ticket-route-strip">
+              <div class="station-block">
+                <span class="station-meta">Départ</span>
+                <strong id="res-depart">--</strong>
+                <span id="res-dep-time" class="time-chip">--:--</span>
+              </div>
+              <div class="route-line" aria-hidden="true">
+                <span id="res-duration-label">--</span>
+                <div class="rail-track"></div>
+                <span id="res-stops-label">--</span>
+              </div>
+              <div class="station-block station-end">
+                <span class="station-meta">Arrivée estimée</span>
+                <strong id="res-arrivee">--</strong>
+                <span id="res-arr-time" class="time-chip">--:--</span>
+              </div>
+            </div>
+
+            <p class="ticket-meta-note" id="res-corridor-note"></p>
+          </div>
+
+          <div class="ticket-compare-panel">
+            <h2>Comparer les gammes sur ce trajet</h2>
+            <ul id="res-comparison-list" class="comparison-list"></ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- SECTION COURBE VIOLETTE "JE PROFITE DES MEILLEURS TARIFS !" -->
+      <section id="best-fares-section" class="purple-arc-section" aria-labelledby="best-fares-heading">
+        <div class="arc-ring arc-ring-left" aria-hidden="true"></div>
+        <div class="arc-ring arc-ring-right" aria-hidden="true"></div>
+
+        <div class="container purple-arc-inner">
+          <h2 id="best-fares-heading" class="purple-arc-title">Je profite des meilleurs tarifs !</h2>
+          <p class="purple-arc-subtitle">
+            Cliquez sur un trajet ci-dessous pour pré-remplir le simulateur avec ce corridor marocain.
+          </p>
+
+          <div id="best-fares-accordion" class="fares-accordion"></div>
+        </div>
+      </section>
+
+      <!-- SECTION DASHBOARD ANALYTIQUE & FILTRES -->
+      <div class="container main-sections-stack">
+        <section id="dashboard-section" class="card-section" aria-labelledby="dashboard-heading">
+          <div class="section-header">
+            <div>
+              <span class="section-tag">Tableau de bord analytique</span>
+              <h2 id="dashboard-heading">Dashboard ONCF — Analyse des Tarifs &amp; Performance ML</h2>
+            </div>
+            <div id="model-metrics-strip" class="metrics-strip" aria-label="Performances du modèle Random Forest"></div>
+          </div>
+
+          <search class="filters-panel" aria-label="Filtres du tableau de bord ONCF">
+            <form id="dashboard-filters" class="filters-grid">
+              <div class="field">
+                <label for="flt-depart">Gare de départ</label>
+                <select id="flt-depart" name="gareDepart">
+                  <option value="ALL">Toutes les gares</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="flt-arrivee">Gare d'arrivée</label>
+                <select id="flt-arrivee" name="gareArrivee">
+                  <option value="ALL">Toutes les gares</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="flt-train">Type de train</label>
+                <select id="flt-train" name="trainType">
+                  <option value="ALL">Toutes les gammes</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="flt-stops">Nombre d'arrêts</label>
+                <select id="flt-stops" name="nbArrets">
+                  <option value="ALL">Tous</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="flt-info">Tarif / Info</label>
+                <select id="flt-info" name="info">
+                  <option value="ALL">Tous les tarifs</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="flt-max-price">Prix max : <strong id="flt-max-price-val">520 DH</strong></label>
+                <input type="range" id="flt-max-price" name="maxPriceDh" min="30" max="520" step="10" value="520" />
+              </div>
+
+              <div class="field field-search">
+                <label for="flt-search">Recherche rapide (code gare / trajet)</label>
+                <input
+                  type="search"
+                  id="flt-search"
+                  name="searchQuery"
+                  placeholder="Ex: CASA-VOY, RBA-AGD, TNG…"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="filter-reset-wrap">
+                <button type="button" id="reset-filters-btn" class="btn-secondary">Réinitialiser</button>
+              </div>
+            </form>
+          </search>
+
+          <div class="kpi-grid" id="kpi-grid" aria-live="polite">
+            <article class="kpi-card">
+              <span class="kpi-label">Trajets filtrés</span>
+              <strong id="kpi-count" class="kpi-value">--</strong>
+              <span id="kpi-total-sub" class="kpi-sub">sur -- analysés</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Prix moyen</span>
+              <strong id="kpi-mean-price" class="kpi-value">-- DH</strong>
+              <span class="kpi-sub">Moyenne dynamique</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Plage tarifaire</span>
+              <strong id="kpi-range-price" class="kpi-value">--</strong>
+              <span class="kpi-sub">Min – Max en DH</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Durée moyenne</span>
+              <strong id="kpi-mean-duration" class="kpi-value">--</strong>
+              <span class="kpi-sub">Temps de parcours</span>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card">
+              <h3>Prix moyen (DH) par type de train</h3>
+              <div class="chart-box"><canvas id="chart-train-type"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <h3>Impact du nombre d'arrêts sur le prix (DH)</h3>
+              <div class="chart-box"><canvas id="chart-stops"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <h3>Volume &amp; tarif moyen par tranche horaire</h3>
+              <div class="chart-box"><canvas id="chart-periods"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <h3>Importance des variables (Random Forest %)</h3>
+              <div class="chart-box"><canvas id="chart-importance"></canvas></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION EXPLORATEUR DE TRAJETS -->
+        <section id="explorer-section" class="card-section" aria-labelledby="explorer-heading">
+          <div class="section-header">
+            <div>
+              <span class="section-tag">Jeu de données ONCF (Data_Train.xlsx)</span>
+              <h2 id="explorer-heading">Explorateur de Trajets Filtrés</h2>
+            </div>
+            <div class="pagination-controls">
+              <span id="table-count-info" class="pagination-info">-- résultats</span>
+              <button type="button" id="prev-page-btn" class="btn-secondary">Précédent</button>
+              <span id="page-indicator" class="pagination-info">Page 1 / 1</span>
+              <button type="button" id="next-page-btn" class="btn-secondary">Suivant</button>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="trips-table-caption" class="table-wrapper">
+            <table id="trips-table">
+              <caption id="trips-table-caption">
+                Échantillon de trajets ferroviaires ONCF avec tarifs en Dirhams (DH) et simulateur rapide
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Type de train</th>
+                  <th scope="col">Trajet</th>
+                  <th scope="col">Départ → Arrivée</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Horaires</th>
+                  <th scope="col">Durée</th>
+                  <th scope="col">Arrêts</th>
+                  <th scope="col">Prix (DH)</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="trips-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FOOTER STYLE ONCF VOYAGES -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-banner-card">
+          <div>
+            <span class="footer-banner-eyebrow">Modèle Prédictif ONCF</span>
+            <p class="footer-banner-title">10 683 trajets Maroc • Inférence statique 100% navigateur</p>
+          </div>
+          <a href="#predictor-section" class="btn-mint">Estimer un billet</a>
+        </div>
+
+        <div class="footer-links-grid">
+          <div>
+            <h3>ONCF Voyages ML</h3>
+            <a href="#predictor-section">Prédire mon billet</a>
+            <a href="#best-fares-section">Meilleurs tarifs (DH)</a>
+          </div>
+          <div>
+            <h3>Analyse &amp; Données</h3>
+            <a href="#dashboard-section">Dashboard analytique</a>
+            <a href="#explorer-section">Explorateur de trajets</a>
+          </div>
+        </div>
+
+        <p class="footer-legal">
+          ONCF Tarifs ML — Données synthétiques Maroc (Data_Train.xlsx &amp; Test_set.xlsx) • Prêt pour app.netlify.com
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
